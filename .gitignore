@@ -6,4 +6,4 @@ dist
 node_modules
 Thumbs.db
 .vercel
-.marko-run
+.marko-run/
