@@ -4,6 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "dependencies": {
+    "@marko/run-adapter-vercel": "^0.1.1",
     "marko": "^6.3.42"
   },
   "devDependencies": {
