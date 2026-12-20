@@ -1,9 +1,21 @@
-.DS_Store
-.env
-.vscode/settings.json
-*.log
-dist
-node_modules
-Thumbs.db
-.vercel
+# Dependencies
+node_modules/
+
+# Marko Run
 .marko-run/
+
+# Build output
+dist/
+
+# Vercel
+.vercel/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+
+.DS_Store
