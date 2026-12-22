@@ -1,11 +1,13 @@
 :root {
   color-scheme: light;
 
+  /* Typography */
   --font-display: "Barlow Condensed", sans-serif;
   --font-ui: Verdana, Geneva, sans-serif;
   --font-body: "Barlow", sans-serif;
   --font-mono: "IBM Plex Mono", monospace;
 
+  /* Colour palette */
   --color-background: #dfe7f0;
   --color-surface: #fff;
   --color-panel: #f4f7fb;
@@ -16,6 +18,7 @@
   --color-text: #223b58;
   --color-muted: #667b94;
 
+  /* Gradients */
   --gradient-header: linear-gradient(
     #3c5e89,
     #2d4a70 48%,
@@ -37,6 +40,8 @@
     #3273c1
   );
 }
+
+/* Global styles */
 
 *,
 *::before,
@@ -93,7 +98,11 @@ select:focus-visible {
 /* Site shell */
 
 .site-shell {
-  max-width: 960px;
+  width: calc(100% - 40px);
+  max-width: max(
+    960px,
+    calc(var(--native-comic-width, 0px) + 36px)
+  );
   margin: 20px auto;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -150,6 +159,7 @@ select:focus-visible {
 }
 
 .site-main {
+  min-width: 0;
   padding: 24px 16px;
 }
 
@@ -165,13 +175,13 @@ select:focus-visible {
 /* Comic reader */
 
 .comic-reader {
-  max-width: 800px;
+  min-width: 0;
   margin-inline: auto;
 }
 
 .comic-frame,
 .comic-nav {
-  width: min(100%, max(320px, var(--comic-width, 760px)));
+  width: min(100%, calc(var(--comic-width, 760px) + 2px));
   margin-inline: auto;
 }
 
@@ -193,23 +203,30 @@ select:focus-visible {
   font: 500 13px/1.4 var(--font-mono);
 }
 
+/* Native comic dimensions */
+
 .comic-artwork {
-  display: flex;
-  justify-content: center;
+  display: block;
+  overflow-x: auto;
   border-block: 1px solid var(--color-border);
 }
 
 .comic-image-link {
   display: block;
-  max-width: 100%;
+  width: max-content;
+  margin-inline: auto;
 }
 
 .comic-artwork img {
   display: block;
-  max-width: 100%;
+  width: auto;
   height: auto;
+  max-width: none;
+  max-height: none;
   image-rendering: pixelated;
 }
+
+/* Comic caption */
 
 .comic-caption {
   display: flex;
@@ -504,16 +521,20 @@ select:focus-visible {
   padding: 16px;
 }
 
-/* Tablets and mobile */
+/* Tablets */
 
 @media (max-width: 960px) {
   .site-shell {
+    width: auto;
     margin: 8px;
   }
 }
 
+/* Mobile */
+
 @media (max-width: 760px) {
   .site-shell {
+    width: auto;
     margin: 0;
     border-inline: 0;
     border-radius: 0;
@@ -598,7 +619,7 @@ select:focus-visible {
   }
 }
 
-/* Landscape phones: reclaim vertical reading space. */
+/* Landscape mobile */
 
 @media (orientation: landscape) and (max-height: 550px) {
   .masthead {
