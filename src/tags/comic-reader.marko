@@ -26,7 +26,7 @@ export interface Input {
             target="_blank"
             rel="noopener"
           >
-            <img
+            <img/comicImage
               src=comic.image.url
               alt=comic.image.alt_text || comic.title
               width=comic.image.width ?? undefined
@@ -35,6 +35,51 @@ export interface Input {
               decoding="async"
             >
             <span class="sr-only">Open full-size comic in a new tab</span>
+            <script>
+              const image = comicImage();
+              const signal = $signal;
+              const comicId = comic.id;
+
+              let submitted = false;
+
+              const recordView = () => {
+                if (
+                  submitted ||
+                  signal.aborted ||
+                  document.visibilityState !== "visible" ||
+                  !image.complete ||
+                  image.naturalWidth === 0
+                ) {
+                  return;
+                }
+
+                submitted = true;
+
+                const source =
+                  window.location.pathname === "/" ? "homepage" : "archive";
+
+                void fetch(`/api/views/${comicId}`, {
+                  method: "POST",
+                  headers: {
+                    "X-JITG-View-Source": source,
+                  },
+                  credentials: "same-origin",
+                  keepalive: true,
+                }).catch(() => {
+                  // Analytics failures must not interrupt the reader.
+                });
+              };
+
+              image.addEventListener("load", recordView, {
+                signal,
+              });
+
+              document.addEventListener("visibilitychange", recordView, {
+                signal,
+              });
+
+              recordView();
+            </script>
           </a>
         </if>
         <else>
