@@ -4,6 +4,9 @@
   "version": "1.0.0",
   "type": "module",
   "dependencies": {
+    "@fontsource/barlow": "^5.3.1",
+    "@fontsource/barlow-condensed": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@marko/run-adapter-vercel": "^0.1.1",
     "marko": "^6.3.42"
   },

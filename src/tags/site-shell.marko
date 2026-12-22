@@ -1,0 +1,29 @@
+export interface Input {
+  active: "comic" | "archive";
+  content: Marko.Body;
+}
+
+<div class="site-shell">
+  <header class="masthead">
+    <a class="wordmark" href="/">JOSH IN THE <span>GHETTO</span></a>
+  </header>
+
+  <nav class="site-nav" aria-label="Main navigation">
+    <a href="/" aria-current=input.active === "comic" ? "page" : undefined>
+      Comic
+    </a>
+    <a
+      href="/comics"
+      aria-current=input.active === "archive" ? "page" : undefined
+    >
+      Archive
+    </a>
+    <a href="/comics#storylines">Storylines</a>
+  </nav>
+
+  <main class="site-main">
+    <${input.content}/>
+  </main>
+
+  <footer class="site-footer">Josh in the Ghetto</footer>
+</div>

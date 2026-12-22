@@ -1,0 +1,102 @@
+import type { ReaderData } from "../lib/jitg";
+import { comicHref, monthNames } from "../lib/jitg";
+
+export interface Input {
+  calendar: ReaderData["calendar"];
+  comicSlug: string;
+}
+
+<const/cal=input.calendar>
+
+<details/calendarElement open id="comic-calendar" class="calendar-panel panel">
+  <summary class="panel-heading">Comic calendar</summary>
+
+  <div class="calendar-month-bar">
+    <if=cal.previousHref>
+      <a href=cal.previousHref aria-label="Previous month">◀</a>
+    </if>
+    <else><span class="disabled">◀</span></else>
+
+    <strong>${cal.heading}</strong>
+    <if=cal.nextHref><a href=cal.nextHref aria-label="Next month">▶</a></if>
+    <else><span class="disabled">▶</span></else>
+  </div>
+
+  <form
+    class="calendar-picker"
+    method="get"
+    action=comicHref(input.comicSlug) + "#comic-calendar"
+  >
+    <select name="month" aria-label="Calendar month">
+      <for|name, i| of=monthNames>
+        <option value=i + 1 selected=cal.month === i + 1>${name}</option>
+      </for>
+    </select>
+
+    <select name="year" aria-label="Calendar year">
+      <for|year| of=cal.years>
+        <option value=year selected=cal.year === year>${year}</option>
+      </for>
+    </select>
+
+    <button type="submit">Go</button>
+  </form>
+
+  <if=cal.available>
+    <div class="calendar-grid">
+      <for|weekday| of=["Su", "Mo", "Tu", "We", "Th", "Fr", "Sa"]>
+        <span class="weekday">${weekday}</span>
+      </for>
+
+      <for|cell| of=cal.days>
+        <if=cell>
+          <if=cell.items.length>
+            <a
+              class=(
+                "calendar-day published" + (cell.selected ? " selected" : "")
+              )
+              href=comicHref(cell.items[0].slug)
+              aria-current=cell.selected ? "date" : undefined
+              title=cell.items.map((item) => item.title).join(", ")
+            >
+              ${cell.day}
+            </a>
+          </if>
+          <else><span class="calendar-day unpublished">${cell.day}</span></else>
+        </if>
+        <else><span/></else>
+      </for>
+    </div>
+
+    <for|cell| of=cal.days>
+      <if=(cell && cell.items.length > 1)>
+        <div class="calendar-multiple">
+          <strong>${cal.heading}, day ${cell.day}</strong>
+          <for|item| of=cell.items>
+            <a href=comicHref(item.slug)>
+              #${item.comic_number} — ${item.title}
+            </a>
+          </for>
+        </div>
+      </if>
+    </for>
+  </if>
+  <else>
+    <p class="calendar-error">Calendar temporarily unavailable.</p>
+  </else>
+</details>
+
+<script>
+  const breakpoint = window.matchMedia("(max-width: 760px)");
+
+  const applyDefault = () => {
+    calendarElement().open =
+      !breakpoint.matches || window.location.hash === "#comic-calendar";
+  };
+
+  applyDefault();
+
+  breakpoint.addEventListener("change", applyDefault, {
+    signal: $signal,
+  });
+</script>

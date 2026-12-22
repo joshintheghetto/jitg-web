@@ -1,0 +1,96 @@
+import type { ReaderData } from "../lib/jitg";
+import { comicHref, storylineHref } from "../lib/jitg";
+
+export interface Input {
+  reader: ReaderData;
+}
+
+<const/comic=input.reader.comic>
+
+<site-shell active="comic">
+  <article
+    class="comic-reader"
+    style=`--comic-width:${comic.image?.width ?? 760}px`
+  >
+    <figure class="comic-frame">
+      <div class="comic-metadata">
+        <time datetime=comic.date>${input.reader.dateLabel}</time>
+        <span>#${comic.comic_number}</span>
+      </div>
+
+      <div class="comic-artwork">
+        <if=comic.image>
+          <a
+            class="comic-image-link"
+            href=comic.image.url
+            target="_blank"
+            rel="noopener"
+          >
+            <img
+              src=comic.image.url
+              alt=comic.image.alt_text || comic.title
+              width=comic.image.width ?? undefined
+              height=comic.image.height ?? undefined
+              fetchpriority="high"
+              decoding="async"
+            >
+            <span class="sr-only">Open full-size comic in a new tab</span>
+          </a>
+        </if>
+        <else>
+          <p>Comic image unavailable.</p>
+        </else>
+      </div>
+
+      <figcaption class="comic-caption">
+        <if=comic.storyline>
+          <a href=storylineHref(comic.storyline.slug)>
+            ${comic.storyline.name}
+          </a>
+        </if>
+
+        <h1>${comic.title}</h1>
+      </figcaption>
+    </figure>
+
+    <nav class="comic-nav" aria-label="Comic navigation">
+      <for|item| of=input.reader.nav>
+        <if=item.href>
+          <a
+            class="comic-nav-button" + (item.label === "Next" ? " primary" : "")
+            href=item.href
+          >
+            <span aria-hidden="true">${item.icon}</span>
+            <span>${item.label}</span>
+          </a>
+        </if>
+        <else>
+          <span class="comic-nav-button disabled" aria-disabled="true">
+            <span aria-hidden="true">${item.icon}</span>
+            <span>${item.label}</span>
+          </span>
+        </else>
+      </for>
+    </nav>
+
+    <if=comic.storyline?.first_comic>
+      <div class="storyline-navigation">
+        <a href=comicHref(comic.storyline.first_comic.slug)>
+          Start of storyline
+        </a>
+      </div>
+    </if>
+
+    <div class="reader-extras">
+      <comic-calendar calendar=input.reader.calendar comicSlug=comic.slug/>
+
+      <if=comic.description>
+        <section class="commentary-panel panel">
+          <h2 class="panel-heading">Author commentary</h2>
+
+          <div class="commentary-body">$!{comic.description}</div>
+        </section>
+      </if>
+    </div>
+  </article>
+</site-shell>

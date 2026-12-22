@@ -1,0 +1,53 @@
+import type { Collection, Comic, Storyline } from "../lib/jitg";
+import { comicHref, storylineHref, formatDate } from "../lib/jitg";
+
+export interface Input {
+  title: string;
+  basePath: string;
+  collection: Collection<Comic>;
+  storylines?: Storyline[];
+}
+
+<const/pagination=input.collection.pagination>
+
+<site-shell active="archive">
+  <h1>${input.title}</h1>
+
+  <if=input.storylines>
+    <section id="storylines" class="archive-section panel">
+      <h2 class="panel-heading">Storylines</h2>
+
+      <ul class="archive-list">
+        <for|storyline| of=input.storylines>
+          <li><a href=storylineHref(storyline.slug)>${storyline.name}</a></li>
+        </for>
+      </ul>
+    </section>
+  </if>
+
+  <section class="archive-section panel">
+    <h2 class="panel-heading">Comics</h2>
+
+    <ul class="archive-list">
+      <for|comic| of=input.collection.items>
+        <li>
+          <time datetime=comic.date>${formatDate(comic.date)}</time>
+          <a href=comicHref(comic.slug)>
+            #${comic.comic_number} — ${comic.title}
+          </a>
+        </li>
+      </for>
+    </ul>
+
+    <nav class="archive-pagination" aria-label="Archive pagination">
+      <if=(pagination.page > 1)>
+        <a href=`${input.basePath}?page=${pagination.page - 1}`>Previous</a>
+      </if>
+
+      <span>${pagination.page} / ${Math.max(1, pagination.total_pages)}</span>
+      <if=pagination.page < pagination.total_pages>
+        <a href=`${input.basePath}?page=${pagination.page + 1}`>Next</a>
+      </if>
+    </nav>
+  </section>
+</site-shell>
