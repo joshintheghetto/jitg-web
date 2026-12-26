@@ -4,6 +4,7 @@ import { comicHref, monthNames } from "../lib/jitg";
 export interface Input {
   calendar: ReaderData["calendar"];
   comicSlug: string;
+  preview?: boolean;
 }
 
 <const/cal=input.calendar>
@@ -22,25 +23,27 @@ export interface Input {
     <else><span class="disabled">▶</span></else>
   </div>
 
-  <form
-    class="calendar-picker"
-    method="get"
-    action=comicHref(input.comicSlug) + "#comic-calendar"
-  >
-    <select name="month" aria-label="Calendar month">
-      <for|name, i| of=monthNames>
-        <option value=i + 1 selected=cal.month === i + 1>${name}</option>
-      </for>
-    </select>
+  <if=!input.preview>
+    <form
+      class="calendar-picker"
+      method="get"
+      action=comicHref(input.comicSlug) + "#comic-calendar"
+    >
+      <select name="month" aria-label="Calendar month">
+        <for|name, i| of=monthNames>
+          <option value=i + 1 selected=cal.month === i + 1>${name}</option>
+        </for>
+      </select>
 
-    <select name="year" aria-label="Calendar year">
-      <for|year| of=cal.years>
-        <option value=year selected=cal.year === year>${year}</option>
-      </for>
-    </select>
+      <select name="year" aria-label="Calendar year">
+        <for|year| of=cal.years>
+          <option value=year selected=cal.year === year>${year}</option>
+        </for>
+      </select>
 
-    <button type="submit">Go</button>
-  </form>
+      <button type="submit">Go</button>
+    </form>
+  </if>
 
   <if=cal.available>
     <div class="calendar-grid">
@@ -62,7 +65,17 @@ export interface Input {
               ${cell.day}
             </a>
           </if>
-          <else><span class="calendar-day unpublished">${cell.day}</span></else>
+          <else>
+            <span
+              class=(
+                "calendar-day unpublished" +
+                (input.preview && cell.selected ? " selected" : "")
+              )
+              aria-current=input.preview && cell.selected ? "date" : undefined
+            >
+              ${cell.day}
+            </span>
+          </else>
         </if>
         <else><span/></else>
       </for>

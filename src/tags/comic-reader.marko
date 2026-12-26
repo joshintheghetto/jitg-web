@@ -1,5 +1,6 @@
 import type { ReaderData } from "../lib/jitg";
 import { comicHref, storylineHref } from "../lib/jitg";
+import "../styles/preview.css";
 
 export interface Input {
   reader: ReaderData;
@@ -12,10 +13,28 @@ export interface Input {
     class="comic-reader"
     style=`--comic-width:${comic.image?.width ?? 760}px`
   >
+    <if=input.reader.preview>
+      <div class="preview-banner" role="status">
+        <strong>Preview mode</strong>
+        <span>
+          You are viewing the saved version of this comic. Views are not
+          recorded.
+        </span>
+        <a
+          href=`https://cms.jitg.net/wp-admin/post.php?post=${comic.id}&action=edit`
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Edit comic in CMS
+        </a>
+      </div>
+    </if>
+
     <figure class="comic-frame">
       <div class="comic-metadata">
         <time datetime=comic.date>${input.reader.dateLabel}</time>
-        <span>#${comic.comic_number}</span>
+        <if=comic.comic_number !== null><span>#${comic.comic_number}</span></if>
+        <else><span>Unnumbered</span></else>
       </div>
 
       <div class="comic-artwork">
@@ -24,7 +43,7 @@ export interface Input {
             class="comic-image-link"
             href=comic.image.url
             target="_blank"
-            rel="noopener"
+            rel="noopener noreferrer"
           >
             <img/comicImage
               src=comic.image.url
@@ -35,51 +54,54 @@ export interface Input {
               decoding="async"
             >
             <span class="sr-only">Open full-size comic in a new tab</span>
-            <script>
-              const image = comicImage();
-              const signal = $signal;
-              const comicId = comic.id;
+            <if=!input.reader.preview>
+              <script>
+                const image = comicImage();
+                const signal = $signal;
+                const comicId = comic.id;
 
-              let submitted = false;
+                let submitted = false;
 
-              const recordView = () => {
-                if (
-                  submitted ||
-                  signal.aborted ||
-                  document.visibilityState !== "visible" ||
-                  !image.complete ||
-                  image.naturalWidth === 0
-                ) {
-                  return;
-                }
+                const recordView = () => {
+                  if (
+                    submitted ||
+                    signal.aborted ||
+                    document.visibilityState !== "visible" ||
+                    !image.complete ||
+                    image.naturalWidth === 0
+                  ) {
+                    return;
+                  }
 
-                submitted = true;
+                  submitted = true;
 
-                const source =
-                  window.location.pathname === "/" ? "homepage" : "archive";
+                  const source =
+                    window.location.pathname === "/" ? "homepage" : "archive";
 
-                void fetch(`/api/views/${comicId}`, {
-                  method: "POST",
-                  headers: {
-                    "X-JITG-View-Source": source,
-                  },
-                  credentials: "same-origin",
-                  keepalive: true,
-                }).catch(() => {
-                  // Analytics failures must not interrupt the reader.
+                  void fetch(`/api/views/${comicId}`, {
+                    method: "POST",
+                    headers: {
+                      "X-JITG-View-Source": source,
+                    },
+                    credentials: "same-origin",
+                    keepalive: true,
+                  }).catch(() => {
+                    // Analytics failures must not
+                    // interrupt the reader.
+                  });
+                };
+
+                image.addEventListener("load", recordView, {
+                  signal,
                 });
-              };
 
-              image.addEventListener("load", recordView, {
-                signal,
-              });
+                document.addEventListener("visibilitychange", recordView, {
+                  signal,
+                });
 
-              document.addEventListener("visibilitychange", recordView, {
-                signal,
-              });
-
-              recordView();
-            </script>
+                recordView();
+              </script>
+            </if>
           </a>
         </if>
         <else>
@@ -127,7 +149,11 @@ export interface Input {
     </if>
 
     <div class="reader-extras">
-      <comic-calendar calendar=input.reader.calendar comicSlug=comic.slug/>
+      <comic-calendar
+        calendar=input.reader.calendar
+        comicSlug=comic.slug
+        preview=input.reader.preview
+      />
 
       <if=comic.description>
         <section class="commentary-panel panel">

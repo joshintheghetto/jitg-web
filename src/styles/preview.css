@@ -1,0 +1,44 @@
+.preview-banner {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+
+  margin-bottom: 1rem;
+  padding: 0.75rem 1rem;
+
+  border: 1px solid #c99a31;
+  background: #fff3cd;
+  color: #664d03;
+
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+}
+
+.preview-banner strong {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.preview-banner a {
+  width: fit-content;
+  margin-top: 0.25rem;
+
+  color: #664d03;
+  font-weight: 600;
+}
+
+.preview-banner a:hover {
+  color: #362900;
+}
+
+.calendar-day.unpublished.selected {
+  background: #fff3cd;
+  outline: 2px solid #c99a31;
+  outline-offset: -2px;
+
+  color: #664d03;
+  font-weight: bold;
+}

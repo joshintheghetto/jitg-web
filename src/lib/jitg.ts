@@ -2,7 +2,7 @@ const API = "https://cms.jitg.net/wp-json/jitg/v1";
 
 export interface ComicReference {
   id: number;
-  comic_number: number;
+  comic_number: number | null;
   slug: string;
   title: string;
   date: string;
@@ -18,6 +18,7 @@ export interface Storyline {
 
 export interface Comic extends ComicReference {
   description: string;
+  status: "publish" | "future" | "draft" | "pending" | "private";
   image: {
     id: number;
     url: string;
@@ -87,6 +88,51 @@ export async function request<T>(path: string): Promise<T> {
   return response.json() as Promise<T>;
 }
 
+export async function getPreviewComic(
+  id: number,
+  token: string,
+): Promise<Comic> {
+  let response: Response;
+
+  try {
+    response = await fetch(
+      `${API}/comics/${id}/preview`,
+      {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "X-JITG-Preview-Token": token,
+        },
+        cache: "no-store",
+        redirect: "error",
+        signal: AbortSignal.timeout(5000),
+      },
+    );
+  } catch {
+    throw new Response("CMS unavailable", {
+      status: 502,
+    });
+  }
+
+  if (!response.ok) {
+    const forbidden =
+      response.status === 401 ||
+      response.status === 403 ||
+      response.status === 404;
+
+    throw new Response(
+      forbidden
+        ? "Invalid or expired preview link."
+        : "CMS unavailable",
+      {
+        status: forbidden ? 403 : 502,
+      },
+    );
+  }
+
+  return response.json() as Promise<Comic>;
+}
+
 export const comicHref = (slug: string) =>
   `/comics/${encodeURIComponent(slug)}`;
 
@@ -127,17 +173,29 @@ export function formatDate(date: string) {
 export function pageNumber(url: URL) {
   const value = Number(url.searchParams.get("page") || 1);
 
-  return Number.isSafeInteger(value) && value > 0 ? value : 1;
+  return Number.isSafeInteger(value) && value > 0
+    ? value
+    : 1;
 }
 
 export const monthNames = [
-  "January", "February", "March", "April",
-  "May", "June", "July", "August",
-  "September", "October", "November", "December",
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
 ];
 
 function monthIndex(date: string) {
   const [year, month] = date.split("-").map(Number);
+
   return year * 12 + month - 1;
 }
 
@@ -148,17 +206,28 @@ function period(index: number) {
   };
 }
 
-export async function loadReader(comic: Comic, url: URL) {
+export async function loadReader(
+  comic: Comic,
+  url: URL,
+  preview = false,
+) {
   const current = monthIndex(comic.date);
+
   const earliest = monthIndex(
     comic.navigation.first?.date ?? comic.date,
   );
+
   const latest = monthIndex(
     comic.navigation.latest?.date ?? comic.date,
   );
 
-  const selectedYear = Number(url.searchParams.get("year"));
-  const selectedMonth = Number(url.searchParams.get("month"));
+  const selectedYear = Number(
+    url.searchParams.get("year"),
+  );
+
+  const selectedMonth = Number(
+    url.searchParams.get("month"),
+  );
 
   const requested =
     Number.isInteger(selectedYear) &&
@@ -169,7 +238,11 @@ export async function loadReader(comic: Comic, url: URL) {
       ? selectedYear * 12 + selectedMonth - 1
       : current;
 
-  const index = Math.min(latest, Math.max(earliest, requested));
+  // Preview the comic's actual publication month,
+  // even if it falls outside the published archive.
+  const index = preview
+    ? current
+    : Math.min(latest, Math.max(earliest, requested));
 
   const { year, month } = period(index);
   const base = comicHref(comic.slug);
@@ -199,7 +272,10 @@ export async function loadReader(comic: Comic, url: URL) {
   ).getUTCDate();
 
   const days = Array.from(
-    { length: Math.ceil((firstWeekday + daysInMonth) / 7) * 7 },
+    {
+      length:
+        Math.ceil((firstWeekday + daysInMonth) / 7) * 7,
+    },
     (_, position) => {
       const day = position - firstWeekday + 1;
 
@@ -209,7 +285,10 @@ export async function loadReader(comic: Comic, url: URL) {
 
       return {
         day,
-        items: calendar?.items.filter((item) => item.day === day) ?? [],
+        items:
+          calendar?.items.filter(
+            (item) => item.day === day,
+          ) ?? [],
         selected:
           index === current &&
           day === Number(comic.date.slice(8, 10)),
@@ -219,21 +298,44 @@ export async function loadReader(comic: Comic, url: URL) {
 
   const { navigation } = comic;
 
-  const referenceHref = (reference: ComicReference | null) =>
+  const referenceHref = (
+    reference: ComicReference | null,
+  ) =>
     reference && reference.slug !== comic.slug
       ? comicHref(reference.slug)
       : null;
 
   return {
     comic,
+    preview,
     dateLabel: formatDate(comic.date),
 
     nav: [
-      { label: "First", icon: "⏮", href: referenceHref(navigation.first) },
-      { label: "Prev", icon: "◀", href: referenceHref(navigation.previous) },
-      { label: "Random", icon: "↻", href: "/comics/random" },
-      { label: "Next", icon: "▶", href: referenceHref(navigation.next) },
-      { label: "Latest", icon: "⏭", href: referenceHref(navigation.latest) },
+      {
+        label: "First",
+        icon: "⏮",
+        href: referenceHref(navigation.first),
+      },
+      {
+        label: "Prev",
+        icon: "◀",
+        href: referenceHref(navigation.previous),
+      },
+      {
+        label: "Random",
+        icon: "↻",
+        href: "/comics/random",
+      },
+      {
+        label: "Next",
+        icon: "▶",
+        href: referenceHref(navigation.next),
+      },
+      {
+        label: "Latest",
+        icon: "⏭",
+        href: referenceHref(navigation.latest),
+      },
     ],
 
     calendar: {
@@ -241,15 +343,32 @@ export async function loadReader(comic: Comic, url: URL) {
       month,
       heading: `${monthNames[month - 1]} ${year}`,
       available: calendar !== null,
-      previousHref: index > earliest ? calendarHref(index - 1) : null,
-      nextHref: index < latest ? calendarHref(index + 1) : null,
+
+      previousHref:
+        !preview && index > earliest
+          ? calendarHref(index - 1)
+          : null,
+
+      nextHref:
+        !preview && index < latest
+          ? calendarHref(index + 1)
+          : null,
+
       years: Array.from(
-        { length: period(latest).year - period(earliest).year + 1 },
+        {
+          length:
+            period(latest).year -
+            period(earliest).year +
+            1,
+        },
         (_, i) => period(earliest).year + i,
       ),
+
       days,
     },
   };
 }
 
-export type ReaderData = Awaited<ReturnType<typeof loadReader>>;
+export type ReaderData = Awaited<
+  ReturnType<typeof loadReader>
+>;
