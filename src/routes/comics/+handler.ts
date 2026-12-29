@@ -10,9 +10,23 @@ export const GET = Run.GET(async (ctx, next) => {
     getStorylines(),
   ]);
 
+  const sortedStorylines = [...storylines.items].sort((a, b) => {
+    if (!a.first_comic && !b.first_comic) {
+      return a.id - b.id;
+    }
+
+    if (!a.first_comic) return 1;
+    if (!b.first_comic) return -1;
+
+    return (
+      a.first_comic.date.localeCompare(b.first_comic.date) ||
+      a.first_comic.id - b.first_comic.id
+    );
+  });
+
   return next({
     collection,
-    storylines: storylines.items,
+    storylines: sortedStorylines,
     pageTitle: "Archive | Josh in the Ghetto",
   });
 });
