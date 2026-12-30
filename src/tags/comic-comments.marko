@@ -15,68 +15,43 @@ export interface Input {
 
   <div class="comments-content">
     <if=!discussion>
-      <p class="comments-empty">
-        Comments are temporarily unavailable.
-      </p>
+      <p class="comments-empty">Comments are temporarily unavailable.</p>
     </if>
 
     <else>
       <if=discussion.threads.length === 0>
-        <p class="comments-empty">
-          No comments yet. Be the first!
-        </p>
+        <p class="comments-empty">No comments yet. Be the first!</p>
       </if>
 
       <else>
         <div class="comment-threads">
           <for|thread| of=discussion.threads>
-            <article
-              class="comment-thread"
-              id=`comment-${thread.id}`
-            >
+            <article class="comment-thread" id=`comment-${thread.id}`>
               <header class="comment-header">
-                <strong class="comment-author">
-                  ${thread.author}
-                </strong>
-
+                <strong class="comment-author">${thread.author}</strong>
                 <time datetime=thread.date>
                   ${formatCommentDate(thread.date)}
                 </time>
               </header>
 
-              <p class="comment-body">
-                ${thread.body}
-              </p>
+              <p class="comment-body">${thread.body}</p>
 
               <if=discussion.open>
-                <a
-                  class="comment-reply-link"
-                  href=thread.replyHref
-                >
-                  Reply
-                </a>
+                <a class="comment-reply-link" href=thread.replyHref>Reply</a>
               </if>
 
               <if=thread.replies.length>
                 <div class="comment-replies">
                   <for|reply| of=thread.replies>
-                    <article
-                      class="comment-reply"
-                      id=`comment-${reply.id}`
-                    >
+                    <article class="comment-reply" id=`comment-${reply.id}`>
                       <header class="comment-header">
-                        <strong class="comment-author">
-                          ${reply.author}
-                        </strong>
-
+                        <strong class="comment-author">${reply.author}</strong>
                         <time datetime=reply.date>
                           ${formatCommentDate(reply.date)}
                         </time>
                       </header>
 
-                      <p class="comment-body">
-                        ${reply.body}
-                      </p>
+                      <p class="comment-body">${reply.body}</p>
                     </article>
                   </for>
                 </div>
@@ -86,27 +61,14 @@ export interface Input {
         </div>
       </else>
 
-      <if=discussion.total_pages > 1>
-        <nav
-          class="comments-pagination"
-          aria-label="Comment pages"
-        >
+      <if=(discussion.total_pages > 1)>
+        <nav class="comments-pagination" aria-label="Comment pages">
           <if=discussion.previousHref>
-            <a href=discussion.previousHref>
-              Previous
-            </a>
+            <a href=discussion.previousHref>Previous</a>
           </if>
 
-          <span>
-            Page ${discussion.page} of
-            ${discussion.total_pages}
-          </span>
-
-          <if=discussion.nextHref>
-            <a href=discussion.nextHref>
-              Next
-            </a>
-          </if>
+          <span>Page ${discussion.page} of ${discussion.total_pages}</span>
+          <if=discussion.nextHref><a href=discussion.nextHref>Next</a></if>
         </nav>
       </if>
 
@@ -119,13 +81,9 @@ export interface Input {
         >
           <if=discussion.replyTo>
             <div class="comment-form-heading">
-              <h3>
-                Reply to ${discussion.replyTo.author}
-              </h3>
+              <h3>Reply to ${discussion.replyTo.author}</h3>
 
-              <a href=discussion.cancelReplyHref>
-                Cancel reply
-              </a>
+              <a href=discussion.cancelReplyHref>Cancel reply</a>
             </div>
           </if>
 
@@ -139,16 +97,11 @@ export interface Input {
             value=discussion.replyTo?.id ?? 0
           >
 
-          <input
-            type="hidden"
-            name="return_to"
-            value=discussion.returnTo
-          >
+          <input type="hidden" name="return_to" value=discussion.returnTo>
 
           <div class="comment-form-fields">
             <label class="comment-field">
               <span>Name</span>
-
               <input
                 type="text"
                 name="name"
@@ -157,10 +110,8 @@ export interface Input {
                 required
               >
             </label>
-
             <label class="comment-field">
               <span>Email (optional)</span>
-
               <input
                 type="email"
                 name="email"
@@ -173,7 +124,6 @@ export interface Input {
           <div hidden aria-hidden="true">
             <label>
               Website
-
               <input
                 type="text"
                 name="website"
@@ -185,26 +135,15 @@ export interface Input {
 
           <label class="comment-field">
             <span>Comment</span>
-
-            <textarea
-              name="body"
-              rows="5"
-              maxlength="2000"
-              required
-            ></textarea>
+            <textarea name="body" rows="5" maxlength="2000" required/>
           </label>
-
           <p class="comment-privacy">
-            Your name and comment become public after
-            approval. Your IP address and optional email
-            are stored privately for moderation and spam
+            Your name and comment become public after approval. Your IP address
+            and optional email are stored privately for moderation and spam
             prevention.
           </p>
 
-          <button/submitButton
-            class="comment-submit"
-            type="submit"
-          >
+          <button/submitButton class="comment-submit" type="submit">
             Submit comment
           </button>
 
@@ -236,28 +175,22 @@ export interface Input {
 
                 const body = new URLSearchParams();
 
-                for (
-                  const [key, value]
-                  of new FormData(form)
-                ) {
+                for (const [key, value] of new FormData(form)) {
                   if (typeof value === "string") {
                     body.append(key, value);
                   }
                 }
 
                 try {
-                  const response = await fetch(
-                    form.action,
-                    {
-                      method: "POST",
-                      headers: {
-                        Accept: "application/json",
-                      },
-                      credentials: "same-origin",
-                      body,
-                      signal,
+                  const response = await fetch(form.action, {
+                    method: "POST",
+                    headers: {
+                      Accept: "application/json",
                     },
-                  );
+                    credentials: "same-origin",
+                    body,
+                    signal,
+                  });
 
                   const result = await response.json();
 
@@ -266,11 +199,9 @@ export interface Input {
                   }
 
                   status.textContent =
-                    result.message ??
-                    "Unable to submit your comment.";
+                    result.message ?? "Unable to submit your comment.";
 
-                  status.dataset.success =
-                    String(result.ok === true);
+                  status.dataset.success = String(result.ok === true);
 
                   if (result.ok === true) {
                     form.reset();
@@ -295,9 +226,7 @@ export interface Input {
       </if>
 
       <else>
-        <p class="comments-empty">
-          Comments are closed for this comic.
-        </p>
+        <p class="comments-empty">Comments are closed for this comic.</p>
       </else>
     </else>
   </div>

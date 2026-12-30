@@ -318,7 +318,7 @@ export async function loadReader(
   return {
     comic,
     preview,
-    discusson: await discussionPromise,
+    discussion: await discussionPromise,
     dateLabel: formatDate(comic.date),
 
     nav: [
