@@ -1,3 +1,5 @@
+import { loadComicComments } from "./comments";
+
 const API = "https://cms.jitg.net/wp-json/jitg/v1";
 
 export interface ComicReference {
@@ -211,6 +213,14 @@ export async function loadReader(
   url: URL,
   preview = false,
 ) {
+  const discussionPromise = preview
+    ? Promise.resolve(null)
+    : loadComicComments(
+        comic.id,
+        url,
+        comicHref(comic.slug),
+      );
+
   const current = monthIndex(comic.date);
 
   const earliest = monthIndex(
@@ -308,6 +318,7 @@ export async function loadReader(
   return {
     comic,
     preview,
+    discusson: await discussionPromise,
     dateLabel: formatDate(comic.date),
 
     nav: [

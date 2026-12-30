@@ -1,0 +1,239 @@
+.comments-panel {
+  width: min(
+    100%,
+    calc(var(--comic-width, 760px) + 2px)
+  );
+  margin: 24px auto 0;
+  min-width: 0;
+}
+
+.comments-content {
+  padding: 16px;
+}
+
+.comments-empty {
+  margin: 0;
+  padding: 12px 0;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.comment-threads {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.comment-thread {
+  min-width: 0;
+  overflow: hidden;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+}
+
+.comment-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 8px 12px;
+  background: linear-gradient(
+    #f6f9fd,
+    #dce7f3
+  );
+  border-bottom: 1px solid var(--color-border);
+}
+
+.comment-author {
+  color: var(--color-text);
+  overflow-wrap: anywhere;
+}
+
+.comment-header time {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--color-muted);
+}
+
+.comment-body {
+  padding: 12px;
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.comment-reply-link {
+  display: inline-block;
+  margin: 0 12px 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.comment-replies {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0 12px 12px 28px;
+  padding-left: 12px;
+  border-left: 3px solid var(--color-border);
+}
+
+.comment-reply {
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.comments-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 16px 0;
+  font-size: 12px;
+}
+
+.comment-form {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--color-border);
+}
+
+.comment-form h3 {
+  margin: 0;
+  font-size: 24px;
+}
+
+.comment-form-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.comment-form-fields {
+  display: grid;
+  grid-template-columns: repeat(
+    2,
+    minmax(0, 1fr)
+  );
+  gap: 12px;
+}
+
+.comment-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.comment-field > span {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.comment-field input,
+.comment-field textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 9px;
+  font-family: var(--font-body);
+  font-size: 16px;
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  box-shadow: inset 0 1px 3px #15294515;
+}
+
+.comment-field textarea {
+  resize: vertical;
+  min-height: 120px;
+}
+
+.comment-field input:focus,
+.comment-field textarea:focus {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.comment-privacy {
+  margin: 0;
+  font-size: 11px;
+  color: var(--color-muted);
+}
+
+.comment-submit {
+  align-self: flex-start;
+  padding: 9px 18px;
+  color: white;
+  background: var(--gradient-primary);
+  border: 1px solid #24599b;
+  border-radius: 3px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.comment-submit:hover {
+  filter: brightness(1.08);
+}
+
+.comment-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.comment-status {
+  margin: 0;
+  font-size: 12px;
+}
+
+.comment-status:empty {
+  display: none;
+}
+
+.comment-status[data-success="true"] {
+  color: #28743d;
+}
+
+.comment-status[data-success="false"] {
+  color: #a32222;
+}
+
+@media (max-width: 600px) {
+  .comments-content {
+    padding: 10px;
+  }
+
+  .comment-form-fields {
+    grid-template-columns: 1fr;
+  }
+
+  .comment-replies {
+    margin-left: 12px;
+    padding-left: 8px;
+  }
+
+  .comment-submit {
+    width: 100%;
+    min-height: 44px;
+  }
+
+  .comment-header time {
+    font-size: 10px;
+  }
+}

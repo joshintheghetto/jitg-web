@@ -163,5 +163,8 @@ export interface Input {
         </section>
       </if>
     </div>
+    <if=!input.reader.preview>
+      <comic-comments comicId=comic.id discussion=input.reader.discussion/>
+    </if>
   </article>
 </site-shell>
