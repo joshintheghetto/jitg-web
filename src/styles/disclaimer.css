@@ -1,3 +1,42 @@
+/* Footer */
+
+.site-footer p {
+  margin: 0;
+}
+
+.site-footer p + p {
+  margin-top: 4px;
+}
+
+.site-footer a {
+  color: var(--color-primary);
+  text-decoration: underline;
+}
+
+/* Disclaimer */
+
+.disclaimer-panel {
+  max-width: 800px;
+  margin-inline: auto;
+}
+
+.disclaimer-body {
+  padding: clamp(16px, 4vw, 32px);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.disclaimer-body h2 {
+  margin: 28px 0 10px;
+  font-size: 24px;
+  color: var(--color-text);
+}
+
+.disclaimer-body h2:first-child {
+  margin-top: 0;
+}
+
 .disclaimer-body p {
   margin: 0 0 12px;
   overflow-wrap: anywhere;
@@ -10,7 +49,7 @@
 
 .disclaimer-return {
   display: inline-block;
-  margin-top: 12px;
+  margin-top: 16px;
   padding: 8px 16px;
   background: var(--gradient-button);
   border: 1px solid var(--color-border);
@@ -28,7 +67,7 @@
 
 @media (max-width: 600px) {
   .disclaimer-body {
-    padding: 14px;
+    padding: 16px;
   }
 
   .disclaimer-body h2 {
