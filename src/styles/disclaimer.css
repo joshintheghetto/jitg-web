@@ -1,0 +1,37 @@
+.disclaimer-body p {
+  margin: 0 0 12px;
+  overflow-wrap: anywhere;
+}
+
+.disclaimer-signoff {
+  margin-top: 24px !important;
+  font-style: italic;
+}
+
+.disclaimer-return {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 8px 16px;
+  background: var(--gradient-button);
+  border: 1px solid var(--color-border);
+  border-radius: 3px;
+  color: var(--color-text);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.disclaimer-return:hover {
+  filter: brightness(0.95);
+}
+
+@media (max-width: 600px) {
+  .disclaimer-body {
+    padding: 14px;
+  }
+
+  .disclaimer-body h2 {
+    font-size: 22px;
+  }
+}

@@ -1,7 +1,14 @@
+import "../styles/disclaimer.css";
+
 export interface Input {
-  active: "comic" | "archive";
+  active: "comic" | "archive" | "disclaimer";
   content: Marko.Body;
 }
+
+<const/copyrightYear=new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Toronto",
+  year: "numeric",
+}).format(new Date())>
 
 <div class="site-shell">
   <header class="masthead">
@@ -26,5 +33,22 @@ export interface Input {
     <${input.content}/>
   </main>
 
-  <footer class="site-footer">Josh in the Ghetto</footer>
+  <footer class="site-footer">
+    <p>
+      All material except that belonging to Capcom and other respective
+      copyright holders, ©
+      <a href="mailto:hello@catielanier.ca">Catie Lanier</a>, 2005–${
+        copyrightYear
+      }.
+    </p>
+
+    <p>
+      <a
+        href="/disclaimer"
+        aria-current=input.active === "disclaimer" ? "page" : undefined
+      >
+        This comic is for entertainment purposes only.
+      </a>
+    </p>
+  </footer>
 </div>
