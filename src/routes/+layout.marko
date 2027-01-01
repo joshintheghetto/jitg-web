@@ -12,23 +12,19 @@ import "../styles/jitg.css";
 <html lang="en">
   <head>
     <meta charset="UTF-8">
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon.png">
     <link
-      rel="icon"
-      type="image/png"
-      sizes="32x32"
-      href="./favicon.png"
+      rel="alternate"
+      type="application/rss+xml"
+      title="Josh in the Ghetto RSS Feed"
+      href="https://jitg.net/feed"
     >
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0"
-    >
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta
       name="description"
       content="Josh in the Ghetto, a sprite-based webcomic."
     >
-    <title>
-      ${$global.data?.pageTitle || "Josh in the Ghetto"}
-    </title>
+    <title>${$global.data?.pageTitle || "Josh in the Ghetto"}</title>
   </head>
   <body>
     <${input.content}/>
